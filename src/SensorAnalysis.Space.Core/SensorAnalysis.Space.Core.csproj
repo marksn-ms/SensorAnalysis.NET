@@ -7,4 +7,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="SensorAnalysis.Space.Core.Tests" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Data\*.json" />
+  </ItemGroup>
 </Project>

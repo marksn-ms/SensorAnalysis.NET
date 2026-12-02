@@ -67,7 +67,7 @@ var worldOptions = recipe.ToWorldOptions();
 
 Console.WriteLine("SensorAnalysis CLI");
 Console.WriteLine($"  recipe={Path.GetFullPath(recipePath)}");
-Console.WriteLine($"  experiment={recipe.ExperimentName} trials={recipe.Trials} ticks={recipe.Ticks} seed={recipe.Seed}");
+Console.WriteLine($"  experiment={recipe.ExperimentName} trials={recipe.Trials} ticks={recipe.Ticks} seed={recipe.Seed} fixedTrialSeed={recipe.FixedTrialSeed}");
 Console.WriteLine($"  grid={worldOptions.TileCount.Width}x{worldOptions.TileCount.Height} tilePx={worldOptions.TileSizePx.Width} exactSensing={worldOptions.ExactSensing}");
 Console.WriteLine($"  directives={recipe.Directives.Count}: {string.Join(" | ", recipe.Directives.Select(d => $"t{d.AtTick}:{d.Deployer}"))}");
 foreach (var note in pluginImport.Messages)
@@ -108,6 +108,7 @@ var manifest = runner.RunExperiment(new ExperimentRequest
 {
     ExperimentName = string.IsNullOrWhiteSpace(recipe.ExperimentName) ? "recipe" : recipe.ExperimentName,
     BaseSeed = recipe.Seed,
+    FixedTrialSeed = recipe.FixedTrialSeed,
     Trials = Math.Max(1, recipe.Trials),
     TicksPerTrial = Math.Max(1, recipe.Ticks),
     WorldOptions = worldOptions,

@@ -6,9 +6,10 @@ using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using SensorAnalysis.Distribution;
 using SensorAnalysis.Space.App.Rendering;
-using SensorAnalysis.Updates;
+using SensorAnalysis.Space.Core.Catalog;
 using SensorAnalysis.Space.Core.Domain;
 using SensorAnalysis.Space.Core.World;
+using SensorAnalysis.Updates;
 
 namespace SensorAnalysis.Space.App.Views;
 
@@ -170,6 +171,12 @@ public partial class MainWindow : Window
     {
         if (obj is Agent)
             return Color.FromRgb(90, 210, 230);
+        if (obj is Body body && body.SpectralClass.Length > 0)
+        {
+            var (r, g, b) = AsteroidTaxonomy.Color(body.SpectralClass);
+            return Color.FromRgb(r, g, b);
+        }
+
         return obj.ObjectType switch
         {
             "Planetoid" => Color.FromRgb(168, 156, 146),
@@ -562,7 +569,9 @@ public partial class MainWindow : Window
         var extra = obj is Agent agent
             ? $"\nsensor {agent.SensorRange:0.#}  fuel {(double.IsPositiveInfinity(agent.Fuel) ? "∞" : agent.Fuel.ToString("0.###"))}  Δv/tick {agent.MaxDeltaVPerTick:0.###}"
             : obj is Body body
-                ? $"\nμ {body.Mu:0.###}  anchored {body.IsAnchored}"
+                ? body.SpectralClass.Length > 0
+                    ? $"\nclass {body.SpectralClass}/{body.SpectralComplex}  albedo {body.Albedo?.ToString("0.###") ?? "—"}\n{body.Minerals}\nμ {body.Mu:0.###}  anchored {body.IsAnchored}  Ø {body.DiameterKm?.ToString("0.#") ?? "—"} km"
+                    : $"\nμ {body.Mu:0.###}  anchored {body.IsAnchored}"
                 : "";
         return
             $"{obj.ObjectType} #{obj.Id}  {obj.Label}\n" +

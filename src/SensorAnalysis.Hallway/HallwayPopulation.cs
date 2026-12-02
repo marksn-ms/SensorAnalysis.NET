@@ -84,6 +84,13 @@ public static class HallwaySession
     /// <summary>Population used by the deployer and the score watcher.</summary>
     public static HallwayPopulation Population { get; private set; } = new();
 
+    /// <summary>JSON-lines file of evaluated and accepted genomes. Empty skips writing.</summary>
+    public static string? LineagePath { get; set; }
+
     /// <summary>Start a new experiment. Tests call this so generations do not leak.</summary>
-    public static void Reset() => Population = new HallwayPopulation();
+    public static void Reset()
+    {
+        Population = new HallwayPopulation();
+        LineagePath = null;
+    }
 }

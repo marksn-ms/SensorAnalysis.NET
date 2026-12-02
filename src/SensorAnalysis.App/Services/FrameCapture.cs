@@ -1,5 +1,4 @@
 using System.IO;
-using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SensorAnalysis.App.Controls;
@@ -18,15 +17,13 @@ public static class FrameCapture
     /// </summary>
     public static void CaptureToPng(WorldCanvas canvas, string filePath, int? width = null, int? height = null)
     {
-        var w = width ?? Math.Max(1, (int)canvas.ActualWidth);
-        var h = height ?? Math.Max(1, (int)canvas.ActualHeight);
-        if (w < 10) w = 800;
-        if (h < 10) h = 600;
+        var w = width ?? (int)canvas.ActualWidth;
+        var h = height ?? (int)canvas.ActualHeight;
+        if (w < 10 || h < 10)
+            return;
 
+        // Render the laid-out control. Measure/Arrange here would pull it out of the window grid.
         var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
-        // Ensure layout is up to date at the desired size
-        canvas.Measure(new Size(w, h));
-        canvas.Arrange(new Rect(0, 0, w, h));
         rtb.Render(canvas);
 
         var encoder = new PngBitmapEncoder();

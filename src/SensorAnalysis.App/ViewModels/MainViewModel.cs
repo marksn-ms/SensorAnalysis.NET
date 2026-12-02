@@ -64,6 +64,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>Trials/ticks from the last loaded recipe; used by Run Experiment when set.</summary>
     private int? _recipeTrials;
     private int? _recipeTicks;
+    private bool _recipeFixedTrialSeed;
     private readonly List<string> _recipePlugins = new();
     private readonly HashSet<string> _importedPluginPaths = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<Func<IWatcher>> _pluginWatcherFactories = new();
@@ -724,6 +725,7 @@ public partial class MainViewModel : ObservableObject
         _lastSeed = recipe.Seed;
         _recipeTrials = recipe.Trials;
         _recipeTicks = recipe.Ticks;
+        _recipeFixedTrialSeed = recipe.FixedTrialSeed;
         _recipePlugins.Clear();
         _recipePlugins.AddRange(recipe.Plugins);
 
@@ -754,6 +756,7 @@ public partial class MainViewModel : ObservableObject
         Trials = _recipeTrials ?? 5,
         Ticks = _recipeTicks ?? 200,
         Seed = _lastSeed,
+        FixedTrialSeed = _recipeFixedTrialSeed,
         Plugins = _recipePlugins.ToList(),
         World = RecipeWorld.FromWorldOptions(_lastWorldOptions),
         Directives = Directives.Select(d => new RecipeDirective
@@ -818,6 +821,7 @@ public partial class MainViewModel : ObservableObject
         {
             ExperimentName = "gui-batch",
             BaseSeed = _lastSeed,
+            FixedTrialSeed = _recipeFixedTrialSeed,
             Trials = trials,
             TicksPerTrial = ticks,
             WorldOptions = CloneOptions(_lastWorldOptions),

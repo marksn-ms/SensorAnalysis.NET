@@ -55,6 +55,16 @@ public sealed class FloorPlanDeployOptions : DeployerOptionsBase
     [DeployerParam("Device", Description = "Eye, Math, Radar, or Radio.")]
     public string Device { get; set; } = "Eye";
 
+    /// <summary>
+    /// Comma-separated genome. Empty uses the population's genome for this generation.
+    /// </summary>
+    [DeployerParam("Weights", Required = false, Description = "Optional comma-separated genome. Empty evolves.")]
+    public string Weights { get; set; } = "";
+
+    /// <summary>Append-only generation log. Empty skips the file.</summary>
+    [DeployerParam("Lineage file", Required = false, Description = "JSON lines of each generation. Empty skips.")]
+    public string LineagePath { get; set; } = "";
+
     /// <summary>Spec used both to size the world and to build the plan.</summary>
     public FloorPlanSpec ToSpec()
     {
@@ -132,8 +142,7 @@ public sealed class FloorPlanDeployer : IDeployer
             });
         }
 
-        HallwaySession.Population.EnsureSeed(world.Seed);
-        var weights = HallwaySession.Population.WeightsForThisTrial();
+        var weights = ResolveWeights(world, (FloorPlanDeployOptions)options);
         var device = PassageDevices.Parse(spec.Device);
         var rng = world.Random;
         for (var roomIndex = 0; roomIndex < plan.Rooms.Count; roomIndex++)
@@ -170,6 +179,53 @@ public sealed class FloorPlanDeployer : IDeployer
     /// <inheritdoc />
     public void Tick(WorldContext ctx)
     {
+    }
+
+    private static double[] ResolveWeights(SimWorld world, FloorPlanDeployOptions options)
+    {
+        var parsed = ParseWeights(options.Weights);
+        if (parsed is not null)
+            return parsed;
+
+        var population = HallwaySession.Population;
+        if (population.Generation == 0 && !string.IsNullOrWhiteSpace(options.LineagePath))
+        {
+            var path = Path.GetFullPath(options.LineagePath);
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir))
+                Directory.CreateDirectory(dir);
+            File.WriteAllText(path, "");
+            HallwaySession.LineagePath = path;
+        }
+
+        population.EnsureSeed(world.Seed);
+        return population.WeightsForThisTrial();
+    }
+
+    /// <summary>Parse a comma-separated genome. Empty text returns null.</summary>
+    public static double[]? ParseWeights(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return null;
+
+        var parts = text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < HallwayPopulation.Prior.Length)
+        {
+            throw new InvalidOperationException(
+                $"Weights need {HallwayPopulation.Prior.Length} comma-separated numbers.");
+        }
+
+        var values = new double[parts.Length];
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (!double.TryParse(parts[i], System.Globalization.NumberStyles.Float,
+                    System.Globalization.CultureInfo.InvariantCulture, out values[i]))
+            {
+                throw new InvalidOperationException($"Could not parse weight '{parts[i]}'.");
+            }
+        }
+
+        return values;
     }
 
     private static int NextDestination(Random rng, int roomCount, int origin)

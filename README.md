@@ -118,7 +118,11 @@ The viewport uses stock WPF `Viewport3D` (no extra 3D package): isometric orbit 
 optional Follow (camera tracks selection without changing the look vector), and a toggleable Fly
 god-mode (WASD + Q/E). Click an inhabitant to select it (wire box, no filled overlay). New World
 can also pick **ToroidalStream**: no gravity; asteroids coast through the origin along one axis
-and wrap. RGB axes stay a constant on-screen size.
+and wrap. **CatalogField** is a `WorldInitializer` that reads an embedded object catalog
+from `src/SensorAnalysis.Space.Core/Data/` (default `mid-belt-mba-classified.json`, a JPL SBDB
+slice of the mixed middle main belt). Drop or replace a JSON file there for a different test
+field; pick the catalog in New World. Rocks are anchored and colored by taxonomic class
+(C dark, S ochre, M metal, …). RGB axes stay a constant on-screen size.
 
 ### Publish CLI next to the Trust paper repo
 
@@ -264,6 +268,7 @@ out/
 ## Documentation
 
 - [docs/Distribution.md](docs/Distribution.md) — Windows installers, versions, and updates
+- [docs/ArchitectureReview.md](docs/ArchitectureReview.md) — KonMari review of 2D, Sphere, and Space (proposals only)
 - [docs/DeveloperGuide.md](docs/DeveloperGuide.md) — add agents, deployers, watchers
 - [docs/ExperimentExport.md](docs/ExperimentExport.md) — CSV/JSON schema
 - Sibling paper workflow: `../Trust/README.md`

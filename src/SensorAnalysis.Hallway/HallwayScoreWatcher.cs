@@ -34,7 +34,8 @@ public sealed class HallwayScoreWatcher : IWatcher
         "tick", "trial", "generation",
         "students", "arrived", "mean_progress",
         "wall_violations", "agent_violations",
-        "mean_distance", "mean_fitness"
+        "mean_distance", "mean_fitness",
+        "w0", "w1", "w2", "w3", "w4", "w5", "w6"
     ];
 
     /// <inheritdoc />
@@ -58,8 +59,39 @@ public sealed class HallwayScoreWatcher : IWatcher
     {
         _rows.Add(Sample(world, tick: -1, trial));
         var students = world.Agents.OfType<HallwayStudentAgent>().ToList();
-        if (students.Count > 0)
-            HallwaySession.Population.Close(students.Average(s => s.Fitness));
+        if (students.Count == 0)
+            return;
+
+        var fitness = students.Average(s => s.Fitness);
+        var evaluated = students[0].Weights.ToArray();
+        var population = HallwaySession.Population;
+        var fitnessBefore = population.ChampionFitness;
+        population.Close(fitness);
+        var accepted = fitness >= fitnessBefore;
+        AppendLineage(trial, fitness, evaluated, accepted, population);
+    }
+
+    private static void AppendLineage(
+        int trial,
+        double fitness,
+        double[] evaluated,
+        bool accepted,
+        HallwayPopulation population)
+    {
+        if (string.IsNullOrWhiteSpace(HallwaySession.LineagePath))
+            return;
+
+        var line = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            trial,
+            generation = population.Generation - 1,
+            fitness,
+            accepted,
+            championFitness = population.ChampionFitness,
+            weights = evaluated,
+            champion = population.Champion
+        });
+        File.AppendAllText(HallwaySession.LineagePath, line + Environment.NewLine);
     }
 
     /// <inheritdoc />
@@ -72,11 +104,8 @@ public sealed class HallwayScoreWatcher : IWatcher
         var students = world.Agents.OfType<HallwayStudentAgent>().ToList();
         if (students.Count == 0)
         {
-            return
-            [
-                tick, trial, HallwaySession.Population.Generation,
-                0, 0, 0, 0, 0, 0, 0
-            ];
+            return Row(tick, trial, HallwaySession.Population.Generation,
+                0, 0, 0, 0, 0, 0, 0, HallwayPopulation.Prior);
         }
 
         double progress = 0;
@@ -89,8 +118,7 @@ public sealed class HallwayScoreWatcher : IWatcher
             progress += Math.Clamp(1 - remaining / initial, 0, 1);
         }
 
-        return
-        [
+        return Row(
             tick,
             trial,
             HallwaySession.Population.Generation,
@@ -100,7 +128,36 @@ public sealed class HallwayScoreWatcher : IWatcher
             students.Sum(s => s.WallViolations),
             students.Sum(s => s.AgentViolations),
             students.Average(s => s.DistanceTraveled),
-            students.Average(s => s.Fitness)
-        ];
+            students.Average(s => s.Fitness),
+            students[0].Weights);
+    }
+
+    private static double[] Row(
+        double tick,
+        double trial,
+        double generation,
+        double students,
+        double arrived,
+        double progress,
+        double wallViolations,
+        double agentViolations,
+        double distance,
+        double fitness,
+        double[] weights)
+    {
+        var row = new double[17];
+        row[0] = tick;
+        row[1] = trial;
+        row[2] = generation;
+        row[3] = students;
+        row[4] = arrived;
+        row[5] = progress;
+        row[6] = wallViolations;
+        row[7] = agentViolations;
+        row[8] = distance;
+        row[9] = fitness;
+        for (var i = 0; i < 7; i++)
+            row[10 + i] = i < weights.Length ? weights[i] : 0;
+        return row;
     }
 }
