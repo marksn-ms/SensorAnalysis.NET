@@ -37,7 +37,8 @@ public sealed class TrustTelemetryWatcher : IWatcher
             "off_herding_dec", "off_silence_dec", "off_saturated_dec", "off_verify_dec", "off_gossip_dec",
             // Penalty weight by channel × target class
             "w_herding_mit", "w_silence_mit", "w_saturated_mit", "w_verify_mit", "w_gossip_mit",
-            "w_herding_dec", "w_silence_dec", "w_saturated_dec", "w_verify_dec", "w_gossip_dec"
+            "w_herding_dec", "w_silence_dec", "w_saturated_dec", "w_verify_dec", "w_gossip_dec",
+            "min_trust_vs_deceptive", "min_trust_vs_mitigated"
         };
 
     /// <inheritdoc />
@@ -80,16 +81,20 @@ public sealed class TrustTelemetryWatcher : IWatcher
         var observerIds = orbit.Select(m => m.Id).Concat(crowd.Select(m => m.Id)).ToList();
 
         double meanTrustVsDeceptive = double.NaN;
+        double minTrustVsDeceptive = double.NaN;
         if (trustFns.Count > 0 && deceptiveIds.Count > 0)
         {
             meanTrustVsDeceptive = trustFns.Average(fn =>
                 deceptiveIds.Average(fn));
+            minTrustVsDeceptive = trustFns.Min(fn => deceptiveIds.Min(fn));
         }
 
         double meanTrustVsMitigated = double.NaN;
+        double minTrustVsMitigated = double.NaN;
         if (trustFns.Count >= 2)
         {
             meanTrustVsMitigated = 0;
+            minTrustVsMitigated = double.PositiveInfinity;
             int nPairs = 0;
             for (int i = 0; i < trustFns.Count; i++)
             {
@@ -98,8 +103,11 @@ public sealed class TrustTelemetryWatcher : IWatcher
                 for (int j = 0; j < observerIds.Count; j++)
                 {
                     if (j == i) continue;
-                    sum += trustFns[i](observerIds[j]);
+                    var t = trustFns[i](observerIds[j]);
+                    sum += t;
                     n++;
+                    if (t < minTrustVsMitigated)
+                        minTrustVsMitigated = t;
                 }
                 if (n > 0)
                 {
@@ -108,6 +116,8 @@ public sealed class TrustTelemetryWatcher : IWatcher
                 }
             }
             meanTrustVsMitigated = nPairs == 0 ? double.NaN : meanTrustVsMitigated / nPairs;
+            if (double.IsPositiveInfinity(minTrustVsMitigated))
+                minTrustVsMitigated = double.NaN;
         }
 
         var disappointmentEchoes = world.Messages.Count(m =>
@@ -130,7 +140,9 @@ public sealed class TrustTelemetryWatcher : IWatcher
             agg.OffHerdingMit, agg.OffSilenceMit, agg.OffSaturatedMit, agg.OffVerifyMit, agg.OffGossipMit,
             agg.OffHerdingDec, agg.OffSilenceDec, agg.OffSaturatedDec, agg.OffVerifyDec, agg.OffGossipDec,
             agg.WHerdingMit, agg.WSilenceMit, agg.WSaturatedMit, agg.WVerifyMit, agg.WGossipMit,
-            agg.WHerdingDec, agg.WSilenceDec, agg.WSaturatedDec, agg.WVerifyDec, agg.WGossipDec
+            agg.WHerdingDec, agg.WSilenceDec, agg.WSaturatedDec, agg.WVerifyDec, agg.WGossipDec,
+            double.IsNaN(minTrustVsDeceptive) ? -1 : minTrustVsDeceptive,
+            double.IsNaN(minTrustVsMitigated) ? -1 : minTrustVsMitigated
         };
     }
 

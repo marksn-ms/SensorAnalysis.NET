@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using SensorAnalysis.Space.Core.Catalog;
 using SensorAnalysis.Space.Core.World;
 
 namespace SensorAnalysis.Space.App.Views;
@@ -12,6 +13,7 @@ public sealed class WorldOptionsDialogViewModel : INotifyPropertyChanged
     private string _cubesPerAxis = "24";
     private string _cubeSize = "40";
     private int _kindIndex;
+    private int _catalogIndex;
     private int _driftAxisIndex;
     private string _streamRadius = "120";
     private string _asteroidCount = "28";
@@ -53,11 +55,21 @@ public sealed class WorldOptionsDialogViewModel : INotifyPropertyChanged
         set { _cubeSize = value; OnPropertyChanged(); RefreshDerived(); }
     }
 
-    /// <summary>Gets or sets 0 = PlanetoidBelt, 1 = ToroidalStream, 2 = Empty.</summary>
+    /// <summary>Gets or sets 0 = PlanetoidBelt, 1 = ToroidalStream, 2 = CatalogField, 3 = Empty.</summary>
     public int KindIndex
     {
         get => _kindIndex;
         set { _kindIndex = value; OnPropertyChanged(); RefreshDerived(); }
+    }
+
+    /// <summary>Gets embedded catalog ids available for <see cref="WorldKind.CatalogField"/>.</summary>
+    public IReadOnlyList<string> CatalogIds { get; } = LoadCatalogIds();
+
+    /// <summary>Gets or sets the selected index into <see cref="CatalogIds"/>.</summary>
+    public int CatalogIndex
+    {
+        get => _catalogIndex;
+        set { _catalogIndex = value; OnPropertyChanged(); RefreshDerived(); }
     }
 
     /// <summary>Gets or sets 0 = X, 1 = Y, 2 = Z for <see cref="WorldKind.ToroidalStream"/>.</summary>
@@ -136,6 +148,7 @@ public sealed class WorldOptionsDialogViewModel : INotifyPropertyChanged
         CubesPerAxis = options.CubesPerAxis.ToString();
         CubeSize = options.CubeSize.ToString();
         KindIndex = IndexFromKind(options.Kind);
+        CatalogIndex = IndexOfCatalog(options.CatalogId);
         DriftAxisIndex = (int)options.DriftAxis;
         StreamRadius = options.StreamRadius.ToString();
         AsteroidCount = options.AsteroidCount.ToString();
@@ -170,9 +183,14 @@ public sealed class WorldOptionsDialogViewModel : INotifyPropertyChanged
             return;
         }
 
-        Summary = options.Kind == WorldKind.ToroidalStream
-            ? $"{options.CubesPerAxis}³ cubes × {options.CubeSize} · extent {options.Extent:0} · {options.Kind} r={options.StreamRadius:0} along {options.DriftAxis}"
-            : $"{options.CubesPerAxis}³ cubes × {options.CubeSize} · extent {options.Extent:0} · {options.Kind}";
+        Summary = options.Kind switch
+        {
+            WorldKind.ToroidalStream =>
+                $"{options.CubesPerAxis}³ cubes × {options.CubeSize} · extent {options.Extent:0} · {options.Kind} r={options.StreamRadius:0} along {options.DriftAxis}",
+            WorldKind.CatalogField =>
+                $"{options.CubesPerAxis}³ cubes × {options.CubeSize} · extent {options.Extent:0} · CatalogField {options.CatalogId} × {options.AsteroidCount} rocks",
+            _ => $"{options.CubesPerAxis}³ cubes × {options.CubeSize} · extent {options.Extent:0} · {options.Kind}"
+        };
         CanAccept = true;
     }
 
@@ -255,6 +273,7 @@ public sealed class WorldOptionsDialogViewModel : INotifyPropertyChanged
             },
             StreamRadius = streamRadius,
             AsteroidCount = asteroids,
+            CatalogId = SelectedCatalogId(),
             AgentCount = agents,
             OrbitPeriodTicks = period,
             SensorRange = sensor,
@@ -267,16 +286,40 @@ public sealed class WorldOptionsDialogViewModel : INotifyPropertyChanged
     private static WorldKind KindFromIndex(int index) => index switch
     {
         1 => WorldKind.ToroidalStream,
-        2 => WorldKind.Empty,
+        2 => WorldKind.CatalogField,
+        3 => WorldKind.Empty,
         _ => WorldKind.PlanetoidBelt
     };
 
     private static int IndexFromKind(WorldKind kind) => kind switch
     {
         WorldKind.ToroidalStream => 1,
-        WorldKind.Empty => 2,
+        WorldKind.CatalogField => 2,
+        WorldKind.Empty => 3,
         _ => 0
     };
+
+    private string SelectedCatalogId() =>
+        CatalogIndex >= 0 && CatalogIndex < CatalogIds.Count
+            ? CatalogIds[CatalogIndex]
+            : AsteroidCatalog.DefaultId;
+
+    private int IndexOfCatalog(string catalogId)
+    {
+        for (var i = 0; i < CatalogIds.Count; i++)
+        {
+            if (string.Equals(CatalogIds[i], catalogId, StringComparison.OrdinalIgnoreCase))
+                return i;
+        }
+
+        return 0;
+    }
+
+    private static IReadOnlyList<string> LoadCatalogIds()
+    {
+        var ids = AsteroidCatalog.EmbeddedIds();
+        return ids.Count > 0 ? ids : [AsteroidCatalog.DefaultId];
+    }
 
     private void OnPropertyChanged([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

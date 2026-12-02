@@ -13,7 +13,16 @@ public readonly record struct AgentInfo(int Id, Vec3 Displacement, Vec3 Velocity
 /// <param name="Radius">Visual radius of the body.</param>
 /// <param name="Mu">Gravitational parameter (0 if the body is not a source).</param>
 /// <param name="ObjectType">Catalog type name.</param>
-public readonly record struct BodyInfo(int Id, Vec3 Displacement, double Radius, double Mu, string ObjectType);
+/// <param name="SpectralClass">Bus–DeMeo-style search class when known; otherwise empty.</param>
+/// <param name="Minerals">Mineral / meteorite analog tag when known; otherwise empty.</param>
+public readonly record struct BodyInfo(
+    int Id,
+    Vec3 Displacement,
+    double Radius,
+    double Mu,
+    string ObjectType,
+    string SpectralClass,
+    string Minerals);
 
 /// <summary>Snapshot of a nearby incident for sensing.</summary>
 /// <param name="Id">Runtime id.</param>

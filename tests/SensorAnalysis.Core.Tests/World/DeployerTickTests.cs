@@ -166,6 +166,7 @@ public class DeployerTickTests
         var props = DeployableParameterCatalog.Describe(typeof(AgentDeployDefaults));
         props.Should().Contain(p => p.Name == "SensorRange");
         props.Should().Contain(p => p.Name == "MaxShareEvent");
+        props.Should().Contain(p => p.Name == "TrustThreshold");
     }
 
     [Fact]
@@ -220,6 +221,32 @@ public class DeployerTickTests
 
         var agent = w.Agents.OfType<OrbitingCoopAgent>().Single();
         agent.MaxShareEvent.Should().Be(1);
+    }
+
+    [Fact]
+    public void AgentDeployableFactory_AppliesTrustThreshold_ToMitigatedOrbit()
+    {
+        var registry = BuiltinCatalog.CreateDeployables();
+        var w = new SimWorld(new WorldOptions
+        {
+            TileCount = new GridSize(4, 4),
+            TileSizePx = new GridSize(25, 25)
+        }, seed: 1);
+
+        registry.Deploy(w, "MitigatedOrbit", new DeployableSpawnRequest
+        {
+            Position = new Vec2(10, 10),
+            Label = "mo",
+            Parameters = new Dictionary<string, object?>
+            {
+                ["SensorRange"] = 80.0,
+                ["TrustThreshold"] = 0.46
+            },
+            Rng = w.Random
+        });
+
+        var agent = w.Agents.OfType<MitigatedOrbitAgent>().Single();
+        agent.TrustThreshold.Should().Be(0.46);
     }
 
     [Fact]

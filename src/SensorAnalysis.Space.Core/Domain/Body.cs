@@ -22,4 +22,22 @@ public class Body : WorldObject
     /// Default: 0 means "use the world cutoff".
     /// </summary>
     public double GravityCutoff { get; set; }
+
+    /// <summary>Gets or sets the Bus–DeMeo-style search class (C, S, M, …). Empty when unknown.</summary>
+    public string SpectralClass { get; set; } = "";
+
+    /// <summary>Gets or sets the taxonomic complex (C, S, X, V, D, or a rare letter). Empty when unknown.</summary>
+    public string SpectralComplex { get; set; } = "";
+
+    /// <summary>Gets or sets the mineral / meteorite analog tag used for search tasks.</summary>
+    public string Minerals { get; set; } = "";
+
+    /// <summary>Gets or sets geometric albedo when known (0–1).</summary>
+    public double? Albedo { get; set; }
+
+    /// <summary>Gets or sets catalog diameter in kilometers when known.</summary>
+    public double? DiameterKm { get; set; }
+
+    /// <summary>Gets or sets the catalog primary designation (for example <c>16</c>).</summary>
+    public string CatalogId { get; set; } = "";
 }

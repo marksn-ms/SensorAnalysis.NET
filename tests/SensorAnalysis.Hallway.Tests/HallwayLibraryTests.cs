@@ -76,6 +76,25 @@ public class HallwayLibraryTests
         population.ChampionFitness.Should().Be(50);
     }
 
+    /// <summary>A replay genome is copied onto every student and does not consume a generation.</summary>
+    [Fact]
+    public void ExplicitWeights_AreCopiedAndLeaveThePopulationAtThePrior()
+    {
+        var deployer = new FloorPlanDeployer();
+        var options = (FloorPlanDeployOptions)deployer.CreateOptions();
+        options.StudentsPerRoom = 1;
+        options.Weights = "0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5";
+        var world = WorldFor(options.ToSpec());
+
+        deployer.Attach(world, options, new DeployContext { Deployables = new DeployableRegistry() });
+
+        var students = world.Agents.OfType<HallwayStudentAgent>().ToList();
+        students.Should().NotBeEmpty();
+        students.Should().OnlyContain(s => s.Weights.All(w => Math.Abs(w - 0.5) < 1e-9));
+        HallwaySession.Population.Generation.Should().Be(0);
+        HallwaySession.Population.Champion.Should().Equal(HallwayPopulation.Prior);
+    }
+
     /// <summary>The hallway assembly is a research library: reflection finds its deployer, agent, and watcher.</summary>
     [Fact]
     public void Reflection_ImportsTheHallwayLibrary()

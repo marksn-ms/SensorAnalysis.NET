@@ -24,6 +24,7 @@
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
     <TextBlock Grid.Row="0" Text="Title" VerticalAlignment="Center" Margin="0,4,12,4"/>
@@ -42,40 +43,46 @@
     <ComboBox Grid.Row="4" Grid.Column="1" SelectedIndex="{Binding KindIndex}" Margin="0,4">
       <ComboBoxItem Content="PlanetoidBelt"/>
       <ComboBoxItem Content="ToroidalStream"/>
+      <ComboBoxItem Content="CatalogField"/>
       <ComboBoxItem Content="Empty"/>
     </ComboBox>
 
-    <TextBlock Grid.Row="5" Text="Drift axis" VerticalAlignment="Center" Margin="0,4,12,4"
+    <TextBlock Grid.Row="5" Text="Catalog" VerticalAlignment="Center" Margin="0,4,12,4"
+               ToolTip="Embedded object catalog for CatalogField. Add JSON under Space.Core/Data to introduce another field."/>
+    <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding CatalogIds}"
+              SelectedIndex="{Binding CatalogIndex}" Margin="0,4"/>
+
+    <TextBlock Grid.Row="6" Text="Drift axis" VerticalAlignment="Center" Margin="0,4,12,4"
                ToolTip="Axis of the wrapping convoy (ToroidalStream)"/>
-    <ComboBox Grid.Row="5" Grid.Column="1" SelectedIndex="{Binding DriftAxisIndex}" Margin="0,4">
+    <ComboBox Grid.Row="6" Grid.Column="1" SelectedIndex="{Binding DriftAxisIndex}" Margin="0,4">
       <ComboBoxItem Content="X"/>
       <ComboBoxItem Content="Y"/>
       <ComboBoxItem Content="Z"/>
     </ComboBox>
 
-    <TextBlock Grid.Row="6" Text="Stream radius" VerticalAlignment="Center" Margin="0,4,12,4"
+    <TextBlock Grid.Row="7" Text="Stream radius" VerticalAlignment="Center" Margin="0,4,12,4"
                ToolTip="Cylinder radius of the ToroidalStream (world units). Larger = more volume, less of a needle."/>
-    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding StreamRadius, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+    <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding StreamRadius, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
 
-    <TextBlock Grid.Row="7" Text="Asteroids" VerticalAlignment="Center" Margin="0,4,12,4"/>
-    <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding AsteroidCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+    <TextBlock Grid.Row="8" Text="Asteroids" VerticalAlignment="Center" Margin="0,4,12,4"/>
+    <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding AsteroidCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
 
-    <TextBlock Grid.Row="8" Text="Weaver agents" VerticalAlignment="Center" Margin="0,4,12,4"/>
-    <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding AgentCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+    <TextBlock Grid.Row="9" Text="Weaver agents" VerticalAlignment="Center" Margin="0,4,12,4"/>
+    <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding AgentCount, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
 
-    <TextBlock Grid.Row="9" Text="Period (ticks)" VerticalAlignment="Center" Margin="0,4,12,4"
+    <TextBlock Grid.Row="10" Text="Period (ticks)" VerticalAlignment="Center" Margin="0,4,12,4"
                ToolTip="Belt orbit period, or time for a stream asteroid to cross the world"/>
-    <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding OrbitPeriodTicks, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+    <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding OrbitPeriodTicks, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
 
-    <TextBlock Grid.Row="10" Text="Default sensor r" VerticalAlignment="Center" Margin="0,4,12,4"/>
-    <TextBox Grid.Row="10" Grid.Column="1" Text="{Binding SensorRange, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+    <TextBlock Grid.Row="11" Text="Default sensor r" VerticalAlignment="Center" Margin="0,4,12,4"/>
+    <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding SensorRange, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
 
-    <TextBlock Grid.Row="11" Text="Field of view °" VerticalAlignment="Center" Margin="0,4,12,4"/>
-    <TextBox Grid.Row="11" Grid.Column="1" Text="{Binding FieldOfView, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
+    <TextBlock Grid.Row="12" Text="Field of view °" VerticalAlignment="Center" Margin="0,4,12,4"/>
+    <TextBox Grid.Row="12" Grid.Column="1" Text="{Binding FieldOfView, UpdateSourceTrigger=PropertyChanged}" Margin="0,4"/>
 
-    <TextBlock Grid.Row="12" Grid.ColumnSpan="2" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,4" Opacity="0.8"/>
+    <TextBlock Grid.Row="13" Grid.ColumnSpan="2" Text="{Binding Summary}" TextWrapping="Wrap" Margin="0,10,0,4" Opacity="0.8"/>
 
-    <StackPanel Grid.Row="13" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+    <StackPanel Grid.Row="14" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
       <Button Content="OK" IsDefault="True" Width="72" Margin="0,0,8,0" Click="Ok_Click"
               IsEnabled="{Binding CanAccept}"/>
       <Button Content="Cancel" IsCancel="True" Width="72" Click="Cancel_Click"/>

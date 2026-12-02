@@ -32,6 +32,12 @@ public sealed class ExperimentRecipe
     /// <summary>Base RNG seed.</summary>
     public int Seed { get; set; } = 42;
 
+    /// <summary>
+    /// When true, every trial is built with <see cref="Seed"/> itself.
+    /// Generations of a learner then differ by genome only. The default gives each trial seed+index.
+    /// </summary>
+    public bool FixedTrialSeed { get; set; }
+
     /// <summary>Export directory. CLI <c>--out</c> overrides this when set.</summary>
     public string Out { get; set; } = "experiments/cli-last";
 

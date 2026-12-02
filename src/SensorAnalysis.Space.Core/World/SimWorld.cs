@@ -223,7 +223,14 @@ public sealed class SimWorld
             .ToList();
         var bodies = _bodies
             .Where(b => Distance(b.Position, origin) <= range)
-            .Select(b => new BodyInfo(b.Id, Displacement(origin, b.Position), b.VisualRadius, b.Mu, b.ObjectType))
+            .Select(b => new BodyInfo(
+                b.Id,
+                Displacement(origin, b.Position),
+                b.VisualRadius,
+                b.Mu,
+                b.ObjectType,
+                b.SpectralClass,
+                b.Minerals))
             .ToList();
         var incidents = _incidents
             .Where(i => !i.IsDepleted && Distance(i.Position, origin) <= range)

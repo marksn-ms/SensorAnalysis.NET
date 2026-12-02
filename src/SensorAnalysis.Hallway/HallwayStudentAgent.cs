@@ -27,8 +27,14 @@ public sealed class HallwayStudentAgent : Agent
     /// <summary>Classroom the student is trying to enter.</summary>
     public int DestinationRoom { get; init; }
 
-    /// <summary>Personal radius used for proximity penalties. The engine body radius is separate.</summary>
+    /// <summary>Personal radius used for wall clearance. The engine body radius is separate.</summary>
     public double BodyRadius { get; init; } = 8;
+
+    /// <summary>
+    /// Center-to-center distance that counts as too close to another student.
+    /// Body contact is two radii. One extra radius of gap rewards staying further apart.
+    /// </summary>
+    public double PersonalSpace => BodyRadius * 3;
 
     /// <summary>Sensor wrapper. Default: eye glyphs.</summary>
     public PassageDeviceKind Device { get; init; } = PassageDeviceKind.Eye;
@@ -51,7 +57,7 @@ public sealed class HallwayStudentAgent : Agent
     /// <summary>Ticks spent closer to a wall than <see cref="BodyRadius"/>.</summary>
     public int WallViolations { get; private set; }
 
-    /// <summary>Ticks spent closer to another student than twice <see cref="BodyRadius"/>.</summary>
+    /// <summary>Ticks spent closer to another student than <see cref="PersonalSpace"/>.</summary>
     public int AgentViolations { get; private set; }
 
     /// <summary>True once the student has reached the last waypoint.</summary>
@@ -157,7 +163,7 @@ public sealed class HallwayStudentAgent : Agent
         {
             if (other.Id == Id || other is not HallwayStudentAgent)
                 continue;
-            if (world.Distance(Position, other.Position) < BodyRadius * 2)
+            if (world.Distance(Position, other.Position) < PersonalSpace)
                 AgentViolations++;
         }
     }

@@ -1,3 +1,5 @@
+using SensorAnalysis.Space.Core.Catalog;
+
 namespace SensorAnalysis.Space.Core.World;
 
 /// <summary>How a new <see cref="SimWorld"/> is populated at construction.</summary>
@@ -13,7 +15,13 @@ public enum WorldKind
     /// No gravity. Asteroids drift through the origin along one axis, wrap on the 3-torus,
     /// and carry a slow individual spin.
     /// </summary>
-    ToroidalStream
+    ToroidalStream,
+
+    /// <summary>
+    /// Anchored field populated from an embedded object catalog (<see cref="WorldOptions.CatalogId"/>).
+    /// Swap or add JSON under <c>Data/</c> for different test fields; this initializer stays the same.
+    /// </summary>
+    CatalogField
 }
 
 /// <summary>Configuration for constructing a volumetric <see cref="SimWorld"/>.</summary>
@@ -54,8 +62,17 @@ public sealed class WorldOptions
     /// <summary>Gets or sets the default agent communication range.</summary>
     public double CommunicationRange { get; set; } = 160;
 
-    /// <summary>Gets or sets asteroid count for <see cref="WorldKind.PlanetoidBelt"/>. Default: 28.</summary>
+    /// <summary>
+    /// Gets or sets asteroid count for belt, stream, and catalog initializers.
+    /// For <see cref="WorldKind.CatalogField"/> this is how many catalog rows to spawn (largest first). Default: 28.
+    /// </summary>
     public int AsteroidCount { get; set; } = 28;
+
+    /// <summary>
+    /// Gets or sets the embedded catalog id for <see cref="WorldKind.CatalogField"/>.
+    /// Default: <see cref="AsteroidCatalog.DefaultId"/>. Add JSON files under the Core <c>Data/</c> folder to swap fields.
+    /// </summary>
+    public string CatalogId { get; set; } = AsteroidCatalog.DefaultId;
 
     /// <summary>Gets or sets weaver agent count for <see cref="WorldKind.PlanetoidBelt"/>. Default: 4.</summary>
     public int AgentCount { get; set; } = 4;

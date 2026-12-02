@@ -204,4 +204,12 @@ public sealed class AgentDeployDefaults
     [DeployableParam("Max share event", Required = false,
         Description = "Max agents per event for OrbitingCoop / MitigatedOrbit.")]
     public int MaxShareEvent { get; set; } = 3;
+
+    /// <summary>
+    /// Minimum mean trust to follow radio claims and to yield personal space
+    /// (MitigatedOrbit and other reputation-aware types).
+    /// </summary>
+    [DeployableParam("Trust threshold", Required = false,
+        Description = "Min mean trust to follow claims / yield personal space.")]
+    public double TrustThreshold { get; set; } = 0.38;
 }

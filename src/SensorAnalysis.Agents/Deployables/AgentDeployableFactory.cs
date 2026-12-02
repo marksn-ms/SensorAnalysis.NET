@@ -34,6 +34,13 @@ public sealed class AgentDeployableFactory : IDeployableFactory
         agent.SensorRange = defaults.SensorRange;
         if (agent is OrbitingCoopAgent orbiting)
             orbiting.MaxShareEvent = Math.Max(1, defaults.MaxShareEvent);
+        if (request.Parameters.Keys.Any(k =>
+                string.Equals(k, "TrustThreshold", StringComparison.OrdinalIgnoreCase)))
+        {
+            var thresh = agent.GetType().GetProperty("TrustThreshold");
+            if (thresh is { CanWrite: true } && thresh.PropertyType == typeof(double))
+                thresh.SetValue(agent, defaults.TrustThreshold);
+        }
         return agent;
     }
 

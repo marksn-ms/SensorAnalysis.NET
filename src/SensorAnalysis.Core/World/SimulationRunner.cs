@@ -158,7 +158,7 @@ public sealed class SimulationRunner
         for (int trial = 0; trial < request.Trials; trial++)
         {
             ct.ThrowIfCancellationRequested();
-            var seed = request.BaseSeed + trial;
+            var seed = request.FixedTrialSeed ? request.BaseSeed : request.BaseSeed + trial;
             Reset(request.WorldOptions, seed);
             World!.CurrentTrial = trial;
 
@@ -242,8 +242,11 @@ public sealed class ExperimentRequest
     /// <summary>Experiment identifier or name.</summary>
     public string ExperimentName { get; set; } = "run";
 
-    /// <summary>Base RNG seed; each trial uses base + trialIndex.</summary>
+    /// <summary>Base RNG seed. Each trial uses base + trial index unless <see cref="FixedTrialSeed"/> is set.</summary>
     public int BaseSeed { get; set; } = 42;
+
+    /// <summary>When true, every trial is constructed with <see cref="BaseSeed"/>.</summary>
+    public bool FixedTrialSeed { get; set; }
 
     /// <summary>Number of trials to execute.</summary>
     public int Trials { get; set; } = 1;

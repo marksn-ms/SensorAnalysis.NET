@@ -1,11 +1,14 @@
 using SensorAnalysis.Space.Core.Agents;
+using SensorAnalysis.Space.Core.Catalog;
 using SensorAnalysis.Space.Core.Domain;
 
 namespace SensorAnalysis.Space.Core.World;
 
 /// <summary>
 /// Populates a freshly constructed <see cref="SimWorld"/> according to <see cref="WorldOptions.Kind"/>.
-/// Planetoid-belt orbits are slow and Keplerian; <see cref="WorldKind.ToroidalStream"/> is a no-gravity wrapping convoy.
+/// Procedural scenes (planetoid belt, toroidal stream) stay in code. Survey scenes use
+/// <see cref="WorldKind.CatalogField"/>, which reads a swappable object catalog rather than
+/// encoding one visualization in startup flags.
 /// </summary>
 public static class WorldInitializer
 {
@@ -20,6 +23,9 @@ public static class WorldInitializer
                 break;
             case WorldKind.ToroidalStream:
                 PopulateToroidalStream(world);
+                break;
+            case WorldKind.CatalogField:
+                PopulateCatalogField(world);
                 break;
             case WorldKind.Empty:
             default:
@@ -150,6 +156,69 @@ public static class WorldInitializer
             $"radius {options.StreamRadius:0}, crossing in {options.OrbitPeriodTicks:0} ticks.");
     }
 
+    /// <summary>
+    /// Places bodies from <see cref="WorldOptions.CatalogId"/> as anchored, slowly spinning rocks
+    /// in a local (a, i, mean-longitude) box, plus optional random-walk weavers.
+    /// Different tests swap the catalog file (or id), not the initializer.
+    /// </summary>
+    /// <param name="world">Target world.</param>
+    public static void PopulateCatalogField(SimWorld world)
+    {
+        var options = world.Options;
+        var catalog = AsteroidCatalog.LoadEmbedded(options.CatalogId);
+        var take = Math.Clamp(options.AsteroidCount, 0, catalog.Objects.Count);
+        var half = options.HalfExtent;
+        var period = Math.Max(options.OrbitPeriodTicks, 60);
+        var rng = world.Random;
+
+        for (var i = 0; i < take; i++)
+        {
+            var entry = catalog.Objects[i];
+            var taxon = AsteroidTaxonomy.Resolve(entry.SpecB, entry.SpecT);
+            var size = AsteroidCatalog.VisualRadius(entry.DiameterKm);
+            var density = taxon.BulkDensity;
+            var mass = Math.Clamp(Math.Pow(entry.DiameterKm / 40.0, 3.0) * (density / 2.5), 0.4, 250.0);
+            var (forward, up) = Vec3.RandomOrientation(rng);
+            var spin = CatalogSpin(rng, period, entry.RotHours);
+            world.Add(new Body
+            {
+                ObjectType = "Asteroid",
+                Label = entry.DisplayName,
+                Position = world.Wrap(AsteroidCatalog.FieldPosition(entry, half)),
+                Velocity = Vec3.Zero,
+                Forward = forward,
+                Up = up,
+                AngularVelocity = spin,
+                Visual = VisualKind.Icosphere,
+                VisualRadius = size,
+                ShieldRadius = size * 1.12,
+                Mass = mass,
+                HasInertia = true,
+                IsAnchored = true,
+                Mu = 0,
+                Restitution = 0.35,
+                SpectralClass = taxon.Class,
+                SpectralComplex = taxon.Complex,
+                Minerals = taxon.Minerals,
+                Albedo = entry.Albedo,
+                DiameterKm = entry.DiameterKm,
+                CatalogId = entry.Pdes
+            });
+        }
+
+        SpawnRandomWalkers(world, options.AgentCount);
+
+        var mix = world.Bodies
+            .Where(b => b.ObjectType == "Asteroid" && b.SpectralClass.Length > 0)
+            .GroupBy(b => b.SpectralClass)
+            .OrderByDescending(g => g.Count())
+            .ThenBy(g => g.Key)
+            .Select(g => $"{g.Key} {g.Count()}");
+        world.Record(
+            $"Catalog field: {take} of {catalog.Objects.Count} from {catalog.Id} " +
+            $"({string.Join(", ", mix)}); {options.AgentCount} weavers. Anchored, no gravity.");
+    }
+
     /// <summary>Spawns random-walk weavers at random wrapped positions (used by directives).</summary>
     /// <param name="world">Target world.</param>
     /// <param name="count">How many agents to add.</param>
@@ -266,6 +335,13 @@ public static class WorldInitializer
     {
         var tumblePeriod = periodTicks * (2.4 + rng.NextDouble() * 3.2);
         return Vec3.RandomUnit(rng) * (Math.Tau / tumblePeriod);
+    }
+
+    private static Vec3 CatalogSpin(Random rng, double periodTicks, double? rotHours)
+    {
+        var hours = rotHours is > 0 ? Math.Clamp(rotHours.Value, 3.0, 80.0) : 12.0 + rng.NextDouble() * 18.0;
+        var tumblePeriod = periodTicks * (hours / 12.0);
+        return Vec3.RandomUnit(rng) * (Math.Tau / Math.Max(tumblePeriod, 40.0));
     }
 
     private static Vec3 AxisUnit(WorldAxis axis) => axis switch
